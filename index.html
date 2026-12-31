@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary — عمار الرنتيسي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F9F8F6',
+            surface: '#FFFFFF',
+            ink: '#1E293B',
+            muted: '#64748B',
+            rule: '#E2DDD5',
+            accent: '#1E3A5F',
+            gold: '#A37B32',
+            accentSoft: '#F0F4F8',
+            correctBg: '#F0F7F4',
+            correctBorder: '#2D6A4F',
+            wrongBg: '#FDF2F2',
+            wrongBorder: '#9B2C2C',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            arabic: ['"Noto Naskh Arabic"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #F9F8F6;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .option-card {
+      transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #1E3A5F;
+      box-shadow: 0 4px 14px -6px rgba(30, 41, 59, 0.14);
+    }
+    .fade-in {
+      animation: fadeIn 220ms ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-accent selection:text-white">
+  <!-- Editorial Header -->
+  <header class="border-b border-rule bg-paper/90 backdrop-blur-sm sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-baseline gap-3 min-w-0">
+        <h1 class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Vocabulary</h1>
+        <span class="hidden sm:inline text-rule">|</span>
+        <p class="font-arabic text-sm sm:text-base text-muted truncate" dir="rtl">عمار الرنتيسي</p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-sound"
+          type="button"
+          aria-label="Toggle sound"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rule bg-surface text-xs font-medium text-ink hover:border-ink/40 transition"
+        >
+          <span id="sound-icon" aria-hidden="true">♪</span>
+          <span id="sound-label" class="hidden sm:inline">Sound On</span>
+        </button>
+
+        <button
+          id="btn-report-top"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent/90 transition"
+        >
+          <span>Report</span>
+          <span id="answered-badge" class="px-1.5 py-0.2 rounded bg-white/15 text-[11px] tabular-nums">0</span>
+        </button>
+
+        <button
+          id="btn-reshuffle"
+          type="button"
+          title="Reshuffle quiz"
+          class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-rule bg-surface text-xs font-medium text-muted hover:text-ink hover:border-ink/40 transition"
+        >
+          Shuffle
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Quiz Area -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
+    <!-- 10-Question Milestone Prompt -->
+    <div
+      id="milestone-banner"
+      class="hidden mb-6 rounded-xl border border-gold/30 bg-[#FBF7EE] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in"
+    >
+      <div class="text-sm text-ink">
+        <span class="font-semibold text-gold" id="milestone-title">10 Questions Completed</span>
+        <span class="text-muted ml-1.5" id="milestone-sub">Your progress report is ready.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-milestone-report"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent/90 transition"
+        >
+          View &amp; Send Report
+        </button>
+        <button
+          id="btn-milestone-dismiss"
+          type="button"
+          class="px-2.5 py-1.5 rounded-lg text-xs text-muted hover:text-ink transition"
+        >
+          Continue
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Meta -->
+    <div class="mb-4 flex items-center justify-between text-xs uppercase tracking-[0.12em] text-muted">
+      <span>Question <strong id="q-index" class="text-ink font-semibold tabular-nums">1</strong> of <span id="q-total" class="tabular-nums">40</span></span>
+      <span class="tabular-nums">Score: <strong id="score-inline" class="text-ink font-semibold">0</strong> / <span id="answered-inline">0</span></span>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full h-1 bg-rule rounded-full overflow-hidden mb-7">
+      <div id="progress-bar" class="h-full bg-accent transition-all duration-300" style="width: 0%;"></div>
+    </div>
+
+    <!-- Question Card -->
+    <article id="quiz-card" class="bg-surface border border-rule rounded-2xl p-6 sm:p-10 shadow-[0_12px_36px_-24px_rgba(30,41,59,0.2)] fade-in">
+      <p id="question-sentence" class="font-serif text-2xl sm:text-[32px] leading-[1.38] text-ink mb-8">
+        Loading…
+      </p>
+
+      <div id="options-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <!-- Feedback Bar -->
+      <div id="feedback-bar" class="hidden mt-7 pt-5 border-t border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div id="feedback-text" class="text-sm font-medium"></div>
+        <div class="flex items-center gap-2.5">
+          <button
+            id="btn-prev"
+            type="button"
+            class="px-4 py-2 rounded-lg border border-rule text-xs font-medium text-muted hover:text-ink hover:border-ink/40 disabled:opacity-40 transition"
+          >
+            Previous
+          </button>
+          <button
+            id="btn-next"
+            type="button"
+            class="px-5 py-2 rounded-lg bg-ink text-white text-xs font-medium hover:bg-ink/90 transition"
+          >
+            Next Question
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Footer Controls -->
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+      <div class="flex items-center gap-2">
+        <button id="btn-nav-prev" type="button" class="px-3 py-1.5 rounded-lg border border-rule bg-surface hover:text-ink disabled:opacity-40 transition">
+          ← Prev
+        </button>
+        <button id="btn-nav-next" type="button" class="px-3 py-1.5 rounded-lg border border-rule bg-surface hover:text-ink disabled:opacity-40 transition">
+          Next →
+        </button>
+      </div>
+      <button
+        id="btn-report-bottom"
+        type="button"
+        class="underline underline-offset-4 hover:text-ink transition font-medium"
+      >
+        Send Report to عمار الرنتيسي
+      </button>
+    </div>
+  </main>
+
+  <!-- Report Modal -->
+  <div
+    id="report-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/45 backdrop-blur-[2px]"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="report-title"
+  >
+    <div class="bg-paper border border-rule rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 border-b border-rule flex items-center justify-between bg-surface">
+        <div>
+          <h2 id="report-title" class="font-serif text-2xl font-semibold text-ink">Performance Report</h2>
+          <p class="text-xs text-muted mt-0.5 font-arabic" dir="rtl">الأستاذ عمار الرنتيسي · 0949119294</p>
+        </div>
+        <button
+          id="btn-close-report"
+          type="button"
+          aria-label="Close report"
+          class="w-9 h-9 rounded-lg border border-rule flex items-center justify-center text-muted hover:text-ink transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-surface border border-rule rounded-xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-muted">Accuracy</div>
+            <div id="rep-pct" class="font-serif text-3xl font-semibold text-ink mt-0.5 tabular-nums">0%</div>
+          </div>
+          <div class="bg-surface border border-rule rounded-xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-muted">Answered</div>
+            <div id="rep-answered" class="font-serif text-3xl font-semibold text-ink mt-0.5 tabular-nums">0</div>
+          </div>
+          <div class="bg-surface border border-rule rounded-xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-correctBorder">Right</div>
+            <div id="rep-right" class="font-serif text-3xl font-semibold text-correctBorder mt-0.5 tabular-nums">0</div>
+          </div>
+          <div class="bg-surface border border-rule rounded-xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-wrongBorder">Wrong</div>
+            <div id="rep-wrong" class="font-serif text-3xl font-semibold text-wrongBorder mt-0.5 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <!-- Level Analysis -->
+        <div class="bg-surface border border-rule rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs uppercase tracking-wider text-muted">Level Assessment</span>
+            <span id="rep-level" class="text-sm font-semibold text-accent">Not Started</span>
+          </div>
+          <p id="rep-advice" class="text-sm text-ink/85 leading-relaxed">
+            Answer questions to generate a diagnostic analysis.
+          </p>
+          <div id="rep-areas" class="pt-2 flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Missed Questions -->
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-muted mb-3">
+            Missed Questions (<span id="rep-missed-count" class="tabular-nums">0</span>)
+          </h3>
+          <div id="rep-missed-list" class="space-y-2.5 text-sm">
+            <p class="text-muted italic">No missed questions yet.</p>
+          </div>
+        </div>
+
+        <div id="report-status" class="hidden rounded-lg px-3.5 py-2.5 text-xs font-medium bg-accentSoft text-accent"></div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="px-6 py-4 border-t border-rule bg-surface flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-copy-report"
+            type="button"
+            class="px-3.5 py-2 rounded-lg border border-rule text-xs font-medium text-ink hover:border-ink/40 transition"
+          >
+            Copy Report
+          </button>
+          <button
+            id="btn-download-png"
+            type="button"
+            class="px-3.5 py-2 rounded-lg border border-rule text-xs font-medium text-ink hover:border-ink/40 transition"
+          >
+            Download PNG
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            id="btn-sms-report"
+            href="#"
+            class="px-3.5 py-2 rounded-lg border border-accent text-accent text-xs font-medium hover:bg-accentSoft transition"
+          >
+            SMS
+          </a>
+          <a
+            id="btn-whatsapp-report"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-4 py-2 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent/90 transition"
+          >
+            Send via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TEACHER_NAME = 'عمار الرنتيسي';
+      const TEACHER_PHONE_LOCAL = '0949119294';
+      const TEACHER_PHONE_INTL = '963949119294';
+
+      // Exact 40-question vocabulary bank (module tracked internally only for report diagnostics)
+      const QUESTION_BANK = [
+        // Module 1 (Q1–12)
+        { id: 1, module: 1, q: 'The teacher began to __________ the students for their excellent work.', opts: { A: 'punish', B: 'praise', C: 'ignore', D: 'blame' }, ans: 'B' },
+        { id: 2, module: 1, q: 'An act of __________ caused the window to be broken.', opts: { A: 'kindness', B: 'patience', C: 'violence', D: 'silence' }, ans: 'C' },
+        { id: 3, module: 1, q: 'The artist had to __________ a hammer to open his paint cans.', opts: { A: 'employ', B: 'avoid', C: 'forget', D: 'sleep' }, ans: 'A' },
+        { id: 4, module: 1, q: 'She was wearing a splendid __________.', opts: { A: 'habit', B: 'reason', C: 'river', D: 'outfit' }, ans: 'D' },
+        { id: 5, module: 1, q: 'His __________ against cancer lasted for two years.', opts: { A: 'celebration', B: 'struggle', C: 'holiday', D: 'victory' }, ans: 'B' },
+        { id: 6, module: 1, q: 'This party was done __________ of the poor.', opts: { A: 'in spite', B: 'instead', C: 'for the benefit', D: 'by mistake' }, ans: 'C' },
+        { id: 7, module: 1, q: 'A lift was put to __________ the disabled __________.', opts: { A: 'meet ... needs', B: 'ignore ... rules', C: 'break ... habits', D: 'lose ... keys' }, ans: 'A' },
+        { id: 8, module: 1, q: 'Some people in Africa do not __________ to safe drinking water.', opts: { A: 'lose interest', B: 'pay attention', C: 'give up', D: 'have access' }, ans: 'D' },
+        { id: 9, module: 1, q: 'She had a problem in the bank, so she asked to meet the __________.', opts: { A: 'tourist', B: 'manager', C: 'passenger', D: 'artist' }, ans: 'B' },
+        { id: 10, module: 1, q: 'He has no money; he has been __________ for months.', opts: { A: 'wealthy', B: 'employed', C: 'unemployed', D: 'promoted' }, ans: 'C' },
+        { id: 11, module: 1, q: "Life doesn't __________ on Mars.", opts: { A: 'exist', B: 'travel', C: 'agree', D: 'borrow' }, ans: 'A' },
+        { id: 12, module: 1, q: 'I was __________ when my nine-months brother could walk.', opts: { A: 'bored', B: 'sleepy', C: 'hungry', D: 'astonished' }, ans: 'D' },
+
+        // Module 2 (Q13–34)
+        { id: 13, module: 2, q: 'It is difficult to __________ what the long-term effects of the accident will be.', opts: { A: 'forget', B: 'predict', C: 'repeat', D: 'refuse' }, ans: 'B' },
+        { id: 14, module: 2, q: 'The weather __________ towards the evening.', opts: { A: 'laughed', B: 'slept', C: 'improved', D: 'arrived' }, ans: 'C' },
+        { id: 15, module: 2, q: 'His father suffers from a heart __________.', opts: { A: 'disease', B: 'remedy', C: 'hobby', D: 'talent' }, ans: 'A' },
+        { id: 16, module: 2, q: 'The __________ way of reducing pollution is to use cars less.', opts: { A: 'broken', B: 'hungry', C: 'wooden', D: 'obvious' }, ans: 'D' },
+        { id: 17, module: 2, q: 'She felt __________ when she arrived.', opts: { A: 'in danger', B: 'at peace', C: 'on fire', D: 'out of paper' }, ans: 'B' },
+        { id: 18, module: 2, q: 'The new software package __________ the old one.', opts: { A: 'sleeps', B: 'travels', C: 'replaces', D: 'listens' }, ans: 'C' },
+        { id: 19, module: 2, q: 'Do you have __________ on your house and its contents?', opts: { A: 'insurance', B: 'permission', C: 'furniture', D: 'weather' }, ans: 'A' },
+        { id: 20, module: 2, q: 'He was __________ for parking on the wrong side of the street.', opts: { A: 'rewarded', B: 'praised', C: 'invited', D: 'fined' }, ans: 'D' },
+        { id: 21, module: 2, q: 'They are working together to __________ the whole society.', opts: { A: 'harm', B: 'benefit', C: 'divide', D: 'destroy' }, ans: 'B' },
+        { id: 22, module: 2, q: "My parents wouldn't __________ me to go abroad.", opts: { A: 'listen', B: 'travel', C: 'allow', D: 'agree' }, ans: 'C' },
+        { id: 23, module: 2, q: 'She took on extra work to increase her __________.', opts: { A: 'income', B: 'debt', C: 'penalty', D: 'expense' }, ans: 'A' },
+        { id: 24, module: 2, q: 'It is __________ to feel nervous before an exam.', opts: { A: 'wooden', B: 'plastic', C: 'silent', D: 'normal' }, ans: 'D' },
+        { id: 25, module: 2, q: 'Property in Homs is __________ than property in Damascus.', opts: { A: 'heavier', B: 'cheaper', C: 'slower', D: 'darker' }, ans: 'B' },
+        { id: 26, module: 2, q: 'Doctors gave Hani oxygen to help him __________.', opts: { A: 'whisper', B: 'swallow', C: 'breathe', D: 'stretch' }, ans: 'C' },
+        { id: 27, module: 2, q: 'You will need to __________ permission from the teacher if you want to leave the class.', opts: { A: 'obtain', B: 'reject', C: 'cancel', D: 'remove' }, ans: 'A' },
+        { id: 28, module: 2, q: 'He has to take __________ to control his blood pressure.', opts: { A: 'stamps', B: 'coins', C: 'keys', D: 'pills' }, ans: 'D' },
+        { id: 29, module: 2, q: 'Our goal is to __________ a new research centre in our city.', opts: { A: 'abandon', B: 'establish', C: 'collapse', D: 'forget' }, ans: 'B' },
+        { id: 30, module: 2, q: "I didn't see your bike, so I __________ you had gone out.", opts: { A: 'denied', B: 'refused', C: 'assumed', D: 'forgot' }, ans: 'C' },
+        { id: 31, module: 2, q: 'The two cars are very __________ in size and design.', opts: { A: 'similar', B: 'absent', C: 'empty', D: 'silent' }, ans: 'A' },
+        { id: 32, module: 2, q: 'John lived a life of __________ after he lost his fortune.', opts: { A: 'luxury', B: 'comfort', C: 'success', D: 'degradation' }, ans: 'D' },
+        { id: 33, module: 2, q: 'The solar power is a __________ energy.', opts: { A: 'harmful', B: 'renewable', C: 'wooden', D: 'noisy' }, ans: 'B' },
+        { id: 34, module: 2, q: 'Cycling is totally __________ form of transport.', opts: { A: 'wasteful', B: 'polluting', C: 'sustainable', D: 'dangerous' }, ans: 'C' },
+
+        // Module 3 (Q35–40)
+        { id: 35, module: 3, q: 'Health officials have tried to raise __________.', opts: { A: 'awareness', B: 'confusion', C: 'ignorance', D: 'silence' }, ans: 'A' },
+        { id: 36, module: 3, q: "My parents wouldn't __________ me to go to the party.", opts: { A: 'punish', B: 'blame', C: 'stop', D: 'allow' }, ans: 'D' },
+        { id: 37, module: 3, q: "The club's __________ is to win the league.", opts: { A: 'mistake', B: 'priority', C: 'excuse', D: 'regret' }, ans: 'B' },
+        { id: 38, module: 3, q: 'Always write an __________ for your essays.', opts: { A: 'obstacle', B: 'apology', C: 'outline', D: 'error' }, ans: 'C' },
+        { id: 39, module: 3, q: 'Elephants __________ to look after their young.', opts: { A: 'collaborate', B: 'compete', C: 'argue', D: 'separate' }, ans: 'A' },
+        { id: 40, module: 3, q: 'My father was a __________ at storytelling.', opts: { A: 'stranger', B: 'beginner', C: 'coward', D: 'genius' }, ans: 'D' }
+      ];
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // Web Audio API sound effects
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function getAudioContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playChime(isCorrect) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = isCorrect ? [523.25, 659.25, 783.99] : [300, 240];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = isCorrect ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(isCorrect ? 0.11 : 0.06, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + (isCorrect ? 0.32 : 0.22));
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.36);
+          });
+        } catch (_) {}
+      }
+
+      function playMilestoneChord() {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.06 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.55);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.06);
+            osc.stop(now + idx * 0.06 + 0.6);
+          });
+        } catch (_) {}
+      }
+
+      // State
+      let deck = [];
+      let currentIndex = 0;
+      let answers = {};
+      let lastMilestoneShown = 0;
+
+      // DOM References
+      const el = {
+        qIndex: document.getElementById('q-index'),
+        qTotal: document.getElementById('q-total'),
+        scoreInline: document.getElementById('score-inline'),
+        answeredInline: document.getElementById('answered-inline'),
+        answeredBadge: document.getElementById('answered-badge'),
+        progressBar: document.getElementById('progress-bar'),
+        quizCard: document.getElementById('quiz-card'),
+        questionSentence: document.getElementById('question-sentence'),
+        optionsList: document.getElementById('options-list'),
+        feedbackBar: document.getElementById('feedback-bar'),
+        feedbackText: document.getElementById('feedback-text'),
+        btnPrev: document.getElementById('btn-prev'),
+        btnNext: document.getElementById('btn-next'),
+        btnNavPrev: document.getElementById('btn-nav-prev'),
+        btnNavNext: document.getElementById('btn-nav-next'),
+        milestoneBanner: document.getElementById('milestone-banner'),
+        milestoneTitle: document.getElementById('milestone-title'),
+        milestoneSub: document.getElementById('milestone-sub'),
+        btnMilestoneReport: document.getElementById('btn-milestone-report'),
+        btnMilestoneDismiss: document.getElementById('btn-milestone-dismiss'),
+        btnSound: document.getElementById('btn-sound'),
+        soundIcon: document.getElementById('sound-icon'),
+        soundLabel: document.getElementById('sound-label'),
+        btnReshuffle: document.getElementById('btn-reshuffle'),
+        btnReportTop: document.getElementById('btn-report-top'),
+        btnReportBottom: document.getElementById('btn-report-bottom'),
+        reportModal: document.getElementById('report-modal'),
+        btnCloseReport: document.getElementById('btn-close-report'),
+        repPct: document.getElementById('rep-pct'),
+        repAnswered: document.getElementById('rep-answered'),
+        repRight: document.getElementById('rep-right'),
+        repWrong: document.getElementById('rep-wrong'),
+        repLevel: document.getElementById('rep-level'),
+        repAdvice: document.getElementById('rep-advice'),
+        repAreas: document.getElementById('rep-areas'),
+        repMissedCount: document.getElementById('rep-missed-count'),
+        repMissedList: document.getElementById('rep-missed-list'),
+        reportStatus: document.getElementById('report-status'),
+        btnCopyReport: document.getElementById('btn-copy-report'),
+        btnDownloadPng: document.getElementById('btn-download-png'),
+        btnSmsReport: document.getElementById('btn-sms-report'),
+        btnWhatsappReport: document.getElementById('btn-whatsapp-report'),
+      };
+
+      function initDeck() {
+        deck = shuffleArray(QUESTION_BANK);
+        currentIndex = 0;
+        answers = {};
+        lastMilestoneShown = 0;
+        el.milestoneBanner.classList.add('hidden');
+        renderQuestion();
+        updateHeaderStats();
+      }
+
+      function getStats() {
+        const answeredCount = Object.keys(answers).length;
+        let rightCount = 0;
+        const missed = [];
+        const missedModules = { 1: 0, 2: 0, 3: 0 };
+
+        for (const item of QUESTION_BANK) {
+          const rec = answers[item.id];
+          if (!rec) continue;
+          if (rec.correct) {
+            rightCount++;
+          } else {
+            missed.push({ item, chosen: rec.chosen });
+            missedModules[item.module] = (missedModules[item.module] || 0) + 1;
+          }
+        }
+
+        const wrongCount = answeredCount - rightCount;
+        const pct = answeredCount > 0 ? Math.round((rightCount / answeredCount) * 100) : 0;
+
+        let level = 'Not Started';
+        let advice = 'Answer questions to generate a diagnostic analysis.';
+        if (answeredCount > 0) {
+          if (pct >= 90) {
+            level = 'Excellent';
+            advice = 'Outstanding vocabulary mastery and context accuracy.';
+          } else if (pct >= 75) {
+            level = 'Very Good';
+            advice = 'Strong performance overall; review the few missed words to reach perfection.';
+          } else if (pct >= 55) {
+            level = 'Good';
+            advice = 'Solid foundation, though context clues and key terms need additional review.';
+          } else {
+            level = 'Needs Practice';
+            advice = 'Revisit the definitions and collocations in the missed sentences below.';
+          }
+        }
+
+        const areas = [];
+        if (missedModules[1] > 0) areas.push(`Module 1 (${missedModules[1]} missed)`);
+        if (missedModules[2] > 0) areas.push(`Module 2 (${missedModules[2]} missed)`);
+        if (missedModules[3] > 0) areas.push(`Module 3 (${missedModules[3]} missed)`);
+
+        return { answeredCount, rightCount, wrongCount, pct, level, advice, areas, missed };
+      }
+
+      function updateHeaderStats() {
+        const { answeredCount, rightCount } = getStats();
+        el.qIndex.textContent = String(currentIndex + 1);
+        el.qTotal.textContent = String(deck.length);
+        el.scoreInline.textContent = String(rightCount);
+        el.answeredInline.textContent = String(answeredCount);
+        el.answeredBadge.textContent = String(answeredCount);
+        const pctProgress = Math.round(((currentIndex + 1) / deck.length) * 100);
+        el.progressBar.style.width = pctProgress + '%';
+
+        el.btnPrev.disabled = currentIndex === 0;
+        el.btnNavPrev.disabled = currentIndex === 0;
+        el.btnNext.disabled = currentIndex === deck.length - 1;
+        el.btnNavNext.disabled = currentIndex === deck.length - 1;
+      }
+
+      function renderQuestion() {
+        const item = deck[currentIndex];
+        const existing = answers[item.id];
+
+        el.quizCard.classList.remove('fade-in');
+        void el.quizCard.offsetWidth;
+        el.quizCard.classList.add('fade-in');
+
+        el.questionSentence.textContent = item.q;
+        el.optionsList.innerHTML = '';
+
+        ['A', 'B', 'C', 'D'].forEach((key) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-card w-full text-left rounded-xl border border-rule bg-paper/60 px-4 py-3.5 flex items-center gap-3.5 text-sm sm:text-base text-ink';
+
+          const badge = document.createElement('span');
+          badge.className = 'w-7 h-7 rounded-lg border border-rule bg-surface flex items-center justify-center text-xs font-semibold text-muted shrink-0';
+          badge.textContent = key;
+
+          const text = document.createElement('span');
+          text.className = 'flex-1';
+          text.textContent = item.opts[key];
+
+          btn.appendChild(badge);
+          btn.appendChild(text);
+
+          if (existing) {
+            btn.disabled = true;
+            if (key === item.ans) {
+              btn.className = 'option-card w-full text-left rounded-xl border border-correctBorder bg-correctBg px-4 py-3.5 flex items-center gap-3.5 text-sm sm:text-base text-ink font-medium';
+              badge.className = 'w-7 h-7 rounded-lg bg-correctBorder text-white flex items-center justify-center text-xs font-semibold shrink-0';
+            } else if (key === existing.chosen && !existing.correct) {
+              btn.className = 'option-card w-full text-left rounded-xl border border-wrongBorder bg-wrongBg px-4 py-3.5 flex items-center gap-3.5 text-sm sm:text-base text-ink';
+              badge.className = 'w-7 h-7 rounded-lg bg-wrongBorder text-white flex items-center justify-center text-xs font-semibold shrink-0';
+            }
+          } else {
+            btn.addEventListener('click', () => handleSelect(item, key));
+          }
+
+          el.optionsList.appendChild(btn);
+        });
+
+        if (existing) {
+          el.feedbackBar.classList.remove('hidden');
+          if (existing.correct) {
+            el.feedbackText.className = 'text-sm font-medium text-correctBorder';
+            el.feedbackText.textContent = `Correct — ${existing.chosen}. ${item.opts[existing.chosen]}`;
+          } else {
+            el.feedbackText.className = 'text-sm font-medium text-wrongBorder';
+            el.feedbackText.textContent = `Incorrect — Correct answer: ${item.ans}. ${item.opts[item.ans]}`;
+          }
+        } else {
+          el.feedbackBar.classList.add('hidden');
+        }
+
+        updateHeaderStats();
+      }
+
+      function handleSelect(item, chosenKey) {
+        if (answers[item.id]) return;
+        const isCorrect = chosenKey === item.ans;
+        answers[item.id] = { chosen: chosenKey, correct: isCorrect };
+        playChime(isCorrect);
+        renderQuestion();
+
+        const { answeredCount, pct } = getStats();
+        const milestone = Math.floor(answeredCount / 10) * 10;
+        if (milestone >= 10 && milestone > lastMilestoneShown) {
+          lastMilestoneShown = milestone;
+          playMilestoneChord();
+          el.milestoneTitle.textContent = `${milestone} Questions Completed`;
+          el.milestoneSub.textContent = `Current accuracy: ${pct}%. Ready to send your report to ${TEACHER_NAME}.`;
+          el.milestoneBanner.classList.remove('hidden');
+        }
+      }
+
+      function buildReportText(stats) {
+        const lines = [
+          `Vocabulary Quiz Report — ${TEACHER_NAME}`,
+          `Accuracy: ${stats.pct}% (${stats.rightCount}/${stats.answeredCount} right, ${stats.wrongCount} wrong)`,
+          `Level: ${stats.level}`,
+        ];
+        if (stats.areas.length > 0) {
+          lines.push(`Areas to Improve: ${stats.areas.join(', ')}`);
+        }
+        if (stats.missed.length > 0) {
+          lines.push('Missed Questions:');
+          stats.missed.slice(0, 12).forEach(({ item, chosen }) => {
+            lines.push(`- ${item.q} [Your: ${chosen}. ${item.opts[chosen]} | Key: ${item.ans}. ${item.opts[item.ans]}]`);
+          });
+          if (stats.missed.length > 12) {
+            lines.push(`- (+${stats.missed.length - 12} more)`);
+          }
+        }
+        return lines.join('\n');
+      }
+
+      function openReportModal() {
+        const stats = getStats();
+        el.repPct.textContent = `${stats.pct}%`;
+        el.repAnswered.textContent = String(stats.answeredCount);
+        el.repRight.textContent = String(stats.rightCount);
+        el.repWrong.textContent = String(stats.wrongCount);
+        el.repLevel.textContent = stats.level;
+        el.repAdvice.textContent = stats.advice;
+
+        el.repAreas.innerHTML = '';
+        stats.areas.forEach((area) => {
+          const pill = document.createElement('span');
+          pill.className = 'px-2.5 py-1 rounded-md bg-accentSoft text-accent text-xs font-medium';
+          pill.textContent = area;
+          el.repAreas.appendChild(pill);
+        });
+
+        el.repMissedCount.textContent = String(stats.missed.length);
+        el.repMissedList.innerHTML = '';
+        if (stats.missed.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'text-muted italic';
+          p.textContent = stats.answeredCount === 0 ? 'No answers recorded yet.' : 'No missed questions.';
+          el.repMissedList.appendChild(p);
+        } else {
+          stats.missed.forEach(({ item, chosen }) => {
+            const row = document.createElement('div');
+            row.className = 'bg-surface border border-rule rounded-xl p-3.5 space-y-1';
+            const qEl = document.createElement('div');
+            qEl.className = 'font-medium text-ink';
+            qEl.textContent = item.q;
+            const metaEl = document.createElement('div');
+            metaEl.className = 'text-xs text-muted';
+            metaEl.innerHTML = `Your choice: <span class="text-wrongBorder font-medium">${chosen}. ${item.opts[chosen]}</span> · Correct: <span class="text-correctBorder font-medium">${item.ans}. ${item.opts[item.ans]}</span>`;
+            row.appendChild(qEl);
+            row.appendChild(metaEl);
+            el.repMissedList.appendChild(row);
+          });
+        }
+
+        const reportText = buildReportText(stats);
+        const encoded = encodeURIComponent(reportText);
+        el.btnWhatsappReport.href = `https://wa.me/${TEACHER_PHONE_INTL}?text=${encoded}`;
+        el.btnSmsReport.href = `sms:${TEACHER_PHONE_LOCAL}?body=${encoded}`;
+        el.reportStatus.classList.add('hidden');
+
+        el.reportModal.classList.remove('hidden');
+        el.reportModal.classList.add('flex');
+      }
+
+      function closeReportModal() {
+        el.reportModal.classList.add('hidden');
+        el.reportModal.classList.remove('flex');
+      }
+
+      function showStatus(msg) {
+        el.reportStatus.textContent = msg;
+        el.reportStatus.classList.remove('hidden');
+      }
+
+      function copyReport() {
+        const stats = getStats();
+        const text = buildReportText(stats);
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'absolute';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showStatus('Report copied to clipboard.');
+        } catch (_) {
+          showStatus('Unable to copy automatically.');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      function downloadPngReport() {
+        const stats = getStats();
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        const missedPreview = stats.missed.slice(0, 6);
+        canvas.height = 560 + (missedPreview.length > 0 ? 46 + missedPreview.length * 42 : 0);
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#F9F8F6';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = '#E2DDD5';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '600 50px Georgia, serif';
+        ctx.fillText('Vocabulary — Score Report', 84, 126);
+
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 24px Inter, sans-serif';
+        ctx.fillText(`${TEACHER_NAME}  ·  ${TEACHER_PHONE_LOCAL}`, 84, 170);
+
+        const boxes = [
+          { label: 'ACCURACY', val: `${stats.pct}%`, color: '#1E3A5F' },
+          { label: 'ANSWERED', val: String(stats.answeredCount), color: '#1E293B' },
+          { label: 'RIGHT', val: String(stats.rightCount), color: '#2D6A4F' },
+          { label: 'WRONG', val: String(stats.wrongCount), color: '#9B2C2C' },
+        ];
+        boxes.forEach((b, i) => {
+          const x = 84 + i * 234;
+          const y = 216;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(x, y, 210, 142);
+          ctx.strokeStyle = '#E2DDD5';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, 210, 142);
+
+          ctx.fillStyle = '#64748B';
+          ctx.font = '600 17px Inter, sans-serif';
+          ctx.fillText(b.label, x + 22, y + 42);
+
+          ctx.fillStyle = b.color;
+          ctx.font = '600 54px Georgia, serif';
+          ctx.fillText(b.val, x + 22, y + 108);
+        });
+
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '600 26px Inter, sans-serif';
+        ctx.fillText(`Level: ${stats.level}`, 84, 424);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '400 22px Inter, sans-serif';
+        ctx.fillText(stats.advice.slice(0, 78), 84, 464);
+
+        if (stats.areas.length > 0) {
+          ctx.fillStyle = '#A37B32';
+          ctx.font = '500 20px Inter, sans-serif';
+          ctx.fillText(`Areas to improve: ${stats.areas.join(' · ')}`, 84, 504);
+        }
+
+        if (missedPreview.length > 0) {
+          ctx.fillStyle = '#64748B';
+          ctx.font = '600 18px Inter, sans-serif';
+          ctx.fillText('MISSED ITEMS', 84, 558);
+
+          missedPreview.forEach(({ item, chosen }, idx) => {
+            const y = 594 + idx * 42;
+            const snippet = item.q.length > 56 ? item.q.slice(0, 56) + '…' : item.q;
+            ctx.fillStyle = '#1E293B';
+            ctx.font = '400 18px Inter, sans-serif';
+            ctx.fillText(`• ${snippet}  [${chosen} → ${item.ans}]`, 84, y);
+          });
+        }
+
+        const link = document.createElement('a');
+        link.download = `vocabulary-report-${stats.pct}pct.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showStatus('PNG report downloaded.');
+      }
+
+      // Event Listeners
+      el.btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        el.soundIcon.textContent = soundEnabled ? '♪' : '✕';
+        el.soundLabel.textContent = soundEnabled ? 'Sound On' : 'Muted';
+      });
+
+      el.btnReshuffle.addEventListener('click', initDeck);
+      el.btnPrev.addEventListener('click', () => {
+        if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+      });
+      el.btnNavPrev.addEventListener('click', () => {
+        if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+      });
+      el.btnNext.addEventListener('click', () => {
+        if (currentIndex < deck.length - 1) { currentIndex++; renderQuestion(); }
+      });
+      el.btnNavNext.addEventListener('click', () => {
+        if (currentIndex < deck.length - 1) { currentIndex++; renderQuestion(); }
+      });
+
+      el.btnMilestoneDismiss.addEventListener('click', () => el.milestoneBanner.classList.add('hidden'));
+      el.btnMilestoneReport.addEventListener('click', openReportModal);
+      el.btnReportTop.addEventListener('click', openReportModal);
+      el.btnReportBottom.addEventListener('click', openReportModal);
+      el.btnCloseReport.addEventListener('click', closeReportModal);
+      el.reportModal.addEventListener('click', (e) => {
+        if (e.target === el.reportModal) closeReportModal();
+      });
+
+      el.btnCopyReport.addEventListener('click', copyReport);
+      el.btnDownloadPng.addEventListener('click', downloadPngReport);
+
+      initDeck();
+    })();
+  </script>
+</body>
+</html>
